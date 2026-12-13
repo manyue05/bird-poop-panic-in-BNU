@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>师大天屎·速速躲避</title>
+  <script>
+    /* v1.5：手机/平板自动进入触屏移动版；桌面版可加 ?desktop=1 强制留在本页 */
+    (function () {
+      try {
+        if (/[?&]desktop=1/.test(location.search)) return;
+        if (location.pathname.slice(-11) === 'mobile.html') return;
+        var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+        var w = window.innerWidth || (screen && screen.width) || 9999;
+        var h = window.innerHeight || (screen && screen.height) || 9999;
+        if (touch && Math.min(w, h) < 900) location.replace('mobile.html' + location.search);
+      } catch (e) { /* noop */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+    <div id="ui-root"></div>
+  </div>
+  <noscript>
+    <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#222;color:#fff;font:16px sans-serif">
+      这个游戏需要启用 JavaScript 才能运行。
+    </div>
+  </noscript>
+
+  <!-- 逻辑模块（无 DOM 依赖），加载顺序即依赖顺序 -->
+  <script src="src/config.js"></script>
+  <script src="src/util.js"></script>
+  <script src="src/save.js"></script>
+  <script src="src/entities/poop.js"></script>
+  <script src="src/entities/human.js"></script>
+  <script src="src/entities/bird.js"></script>
+  <script src="src/world.js"></script>
+  <script src="src/ai/birdAI.js"></script>
+  <script src="src/ai/humanAI.js"></script>
+
+  <!-- 输入 / 控制器 / 渲染 / UI / 主循环 -->
+  <script src="src/input.js"></script>
+  <script src="src/controllers.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/game.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

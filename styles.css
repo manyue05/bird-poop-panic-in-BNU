@@ -1,0 +1,3567 @@
+/* ============================================================
+ * 师大天屎·速速躲避 · styles.css  (owner: ui-dev)
+ * 自包含样式：无外部字体 / 图片 / 框架。所有 UI DOM 由 src/ui.js 创建。
+ * 配色与 CONFIG.render.colors 保持一致：
+ *   sky #8fd3f4 / danger #e23b3b / gold #f2c84b / ground #5cad4e
+ * ============================================================ */
+
+:root {
+  --bs-sky: #8fd3f4;
+  --bs-sky-2: #d9f2fb;
+  --bs-danger: #e23b3b;
+  --bs-danger-dark: #a92626;
+  --bs-gold: #f2c84b;
+  --bs-gold-dark: #b8901f;
+  --bs-umbrella: #e84a8a;
+  --bs-sneaker: #7a4ad6;
+  --bs-food: #f0a02a;
+  --bs-safe: #36a852;
+  --bs-ink: #16242f;
+  --bs-ink-soft: #3c4c5a;
+  --bs-panel: rgba(11, 22, 32, 0.78);
+  --bs-panel-soft: rgba(11, 22, 32, 0.58);
+  --bs-line: rgba(255, 255, 255, 0.16);
+  --bs-text: #f4f9fc;
+  --bs-text-dim: rgba(244, 249, 252, 0.66);
+  --bs-radius: 14px;
+  --bs-font: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB",
+    "Noto Sans SC", "Source Han Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- 页面骨架：canvas 铺满、letterbox 由 renderer 处理 ---------- */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #8fd3f4;
+}
+
+#game-shell {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #8fd3f4 0%, #d9f2fb 100%);
+  font-family: var(--bs-font);
+  color: var(--bs-text);
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* UI 层默认不拦截鼠标，只有交互元素恢复 pointer-events */
+#ui-root {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.bs-ui {
+  position: absolute;
+  inset: 0;
+  font-family: var(--bs-font);
+  color: var(--bs-text);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bs-hidden {
+  display: none !important;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* ---------- 按钮 ---------- */
+.bs-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 140px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--bs-text);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bs-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.bs-btn:active {
+  transform: translateY(1px);
+}
+
+.bs-btn:focus-visible {
+  outline: 2px solid var(--bs-gold);
+  outline-offset: 2px;
+}
+
+.bs-btn-primary {
+  border: none;
+  color: #3a2c05;
+  background: linear-gradient(180deg, #f7d76b 0%, #e7b32e 100%);
+  box-shadow: 0 4px 0 var(--bs-gold-dark), 0 10px 22px rgba(0, 0, 0, 0.22);
+}
+
+.bs-btn-primary:hover {
+  background: linear-gradient(180deg, #ffe084 0%, #efbe3c 100%);
+  box-shadow: 0 4px 0 var(--bs-gold-dark), 0 12px 26px rgba(0, 0, 0, 0.26);
+}
+
+.bs-btn-primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--bs-gold-dark), 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.bs-btn-ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--bs-text-dim);
+}
+
+.bs-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.bs-kbd,
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  border: 1px solid #c8d4de;
+  background: linear-gradient(180deg, #ffffff 0%, #eef3f7 100%);
+  box-shadow: 0 1px 0 #b9c6d1;
+  color: #2b3a47;
+  font-family: var(--bs-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ============================================================
+ * 覆盖层通用
+ * ============================================================ */
+.bs-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  pointer-events: auto;
+}
+
+/* ---------- 主菜单 ---------- */
+.bs-menu {
+  background: radial-gradient(circle at 82% 9%, rgba(255, 255, 255, 0.75) 0, rgba(255, 255, 255, 0) 26%),
+    radial-gradient(circle at 12% 22%, rgba(255, 255, 255, 0.5) 0, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(180deg, #8fd3f4 0%, #c9eaf8 40%, #a8d9c0 46%, #7cc48f 68%, #4f9c46 100%);
+  padding: 16px 20px;
+}
+
+.bs-menu-inner {
+  width: min(1120px, 100%);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bs-hero {
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 0 3px 0 rgba(30, 80, 50, 0.22), 0 10px 30px rgba(20, 60, 90, 0.18);
+}
+
+.bs-hero-badge {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 8px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 0 rgba(30, 80, 50, 0.18), 0 14px 30px rgba(20, 60, 90, 0.2);
+  transform: rotate(-4deg);
+}
+
+.bs-hero h1 {
+  margin: 0;
+  font-size: clamp(34px, 4.1vw, 52px);
+  font-weight: 900;
+  letter-spacing: 4px;
+  line-height: 1.1;
+}
+
+.bs-subtitle {
+  margin: 6px 0 0;
+  font-size: clamp(14px, 1.4vw, 18px);
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.bs-tagline {
+  margin: 8px 0 0;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* 金币图标 */
+.bs-coin {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffe9a3 0%, #f7d76b 40%, #e7b32e 72%, #c3911c 100%);
+  border: 1px solid #c3911c;
+  box-shadow: inset 0 -2px 0 rgba(150, 105, 10, 0.55), 0 1px 2px rgba(0, 0, 0, 0.2);
+  vertical-align: -2px;
+}
+
+.bs-coin-lg {
+  width: 22px;
+  height: 22px;
+}
+
+.bs-price .bs-coin,
+.bs-coins .bs-coin {
+  width: 13px;
+  height: 13px;
+}
+
+/* 主菜单金币余额 */
+.bs-wallet-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.bs-wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--bs-ink);
+  box-shadow: 0 4px 0 rgba(30, 80, 50, 0.18), 0 10px 22px rgba(20, 60, 90, 0.16);
+}
+
+.bs-wallet-num {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #8a6400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.bs-wallet-lbl {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #6a7b88;
+}
+
+.bs-wallet-tip {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 6px rgba(20, 60, 40, 0.35);
+}
+
+/* 模式卡片 */
+.bs-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.bs-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--bs-ink);
+  box-shadow: 0 16px 34px rgba(20, 60, 40, 0.18), inset 0 1px 0 #ffffff;
+  border-top: 5px solid var(--card-accent, var(--bs-gold));
+  overflow: hidden;
+}
+
+.bs-card::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: var(--card-accent, var(--bs-gold));
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.bs-card-human {
+  --card-accent: #2f6fd6;
+}
+
+.bs-card-bird {
+  --card-accent: #e84a8a;
+}
+
+.bs-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bs-card-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 900;
+  background: var(--card-accent, var(--bs-gold));
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16);
+}
+
+.bs-card h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--bs-ink);
+}
+
+.bs-card-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--bs-ink-soft);
+}
+
+.bs-card-desc em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--card-accent, var(--bs-gold-dark));
+}
+
+.bs-card-desc b {
+  font-weight: 900;
+  color: var(--card-accent, var(--bs-gold-dark));
+}
+
+.bs-controls {
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  border-radius: 12px;
+  background: #f2f6f9;
+  border: 1px solid #e2eaf0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #33434f;
+}
+
+.bs-controls li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.5;
+}
+
+.bs-controls .keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-width: 92px;
+}
+
+.bs-controls .sep {
+  color: #9aabb8;
+  font-size: 12px;
+}
+
+.bs-card .bs-btn {
+  margin-top: auto;
+  width: 100%;
+  min-width: 0;
+}
+
+/* v1.3：阵容不足 3 只时鸟类模式开始按钮禁用 */
+.bs-card .bs-btn:disabled {
+  cursor: not-allowed;
+  border: none;
+  background: #dfe7ec;
+  color: #7d8b96;
+  box-shadow: none;
+  transform: none;
+}
+
+.bs-card-human .bs-btn-primary {
+  color: #ffffff;
+  background: linear-gradient(180deg, #5a99f2 0%, #2f6fd6 100%);
+  box-shadow: 0 4px 0 #1d4e9e, 0 10px 22px rgba(47, 111, 214, 0.28);
+}
+
+.bs-card-human .bs-btn-primary:hover {
+  background: linear-gradient(180deg, #75adf7 0%, #3a7de6 100%);
+}
+
+.bs-card-bird .bs-btn-primary {
+  color: #ffffff;
+  background: linear-gradient(180deg, #f26fa5 0%, #d62f74 100%);
+  box-shadow: 0 4px 0 #9c1f52, 0 10px 22px rgba(214, 47, 116, 0.28);
+}
+
+.bs-card-bird .bs-btn-primary:hover {
+  background: linear-gradient(180deg, #fa8bb8 0%, #e2407f 100%);
+}
+
+/* ============================================================
+ * 商店 + 道具栏（主菜单，v1.1）
+ * ============================================================ */
+.bs-economy {
+  display: grid;
+  grid-template-columns: 2.45fr 0.85fr 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.bs-econ-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--bs-ink);
+  box-shadow: 0 12px 26px rgba(20, 60, 40, 0.14), inset 0 1px 0 #ffffff;
+}
+
+.bs-econ-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.bs-econ-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--bs-ink);
+  white-space: nowrap;
+}
+
+.bs-econ-hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6a7b88;
+  text-align: right;
+}
+
+.bs-shop-cards {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bs-shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 8px 8px;
+  border-radius: 12px;
+  background: #f2f6f9;
+  border: 1px solid #e2eaf0;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.bs-shop-card.is-disabled {
+  opacity: 0.74;
+}
+
+.bs-shop-card.is-unaffordable .bs-price {
+  color: #c0392b;
+}
+
+.bs-shop-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bs-item-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.bs-shop-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  color: var(--bs-ink);
+  white-space: nowrap;
+}
+
+.bs-price {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #8a6400;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-price .bs-coin {
+  width: 12px;
+  height: 12px;
+}
+
+.bs-shop-desc {
+  margin: 0;
+  height: 42px;
+  overflow: hidden;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: #5c6c79;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.bs-buy {
+  pointer-events: auto;
+  cursor: pointer;
+  width: 100%;
+  margin-top: auto;
+  padding: 4px 6px;
+  border-radius: 7px;
+  border: 1px solid #d7c07a;
+  background: linear-gradient(180deg, #f7d76b, #e7b32e);
+  color: #3a2c05;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 0 #b8901f;
+  transition: filter 0.12s ease, transform 0.12s ease;
+}
+
+.bs-buy:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.bs-buy:disabled {
+  cursor: not-allowed;
+  background: #dfe7ec;
+  border-color: #cfd9e0;
+  color: #6a7b88;
+  box-shadow: none;
+}
+
+/* ============================================================
+ * v1.3 鸟种商店 + 出战阵容
+ * ============================================================ */
+.bs-birdshop-cards {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bs-birdshop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 9px 9px;
+  border-radius: 12px;
+  background: #f2f6f9;
+  border: 1px solid #e2eaf0;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.bs-birdshop-card.is-owned {
+  background: #eef8f1;
+  border-color: #bfe3c8;
+}
+
+.bs-birdshop-card.is-disabled {
+  opacity: 0.78;
+}
+
+.bs-birdshop-card.is-unaffordable .bs-price {
+  color: #c0392b;
+}
+
+.bs-birdshop-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bs-bird-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.bs-birdshop-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.bs-birdshop-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  color: var(--bs-ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bs-birdshop-card .bs-price {
+  margin-left: 0;
+  font-size: 11.5px;
+}
+
+.bs-birdshop-card .bs-price .bs-coin {
+  width: 11px;
+  height: 11px;
+}
+
+.bs-birdshop-desc {
+  margin: 0;
+  height: 40px;
+  overflow: hidden;
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: #5c6c79;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.bs-birdshop-card .bs-buy {
+  margin-top: auto;
+  padding: 4px 6px;
+  font-size: 11.5px;
+}
+
+.bs-birdshop-card.is-owned .bs-buy:disabled {
+  background: #cfe8d6;
+  border-color: #a9d6b6;
+  color: #1f6b36;
+}
+
+/* 出战阵容选择器（鸟类模式卡片内） */
+.bs-loadout {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #f2f6f9;
+  border: 1px solid #e2eaf0;
+}
+
+.bs-loadout-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bs-loadout-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #33434f;
+}
+
+.bs-loadout-count {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #2f6fd6;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-loadout.bs-incomplete .bs-loadout-count {
+  color: #c0392b;
+}
+
+.bs-loadout-slots {
+  display: flex;
+  gap: 6px;
+}
+
+.bs-loadout-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2eaf0;
+}
+
+.bs-loadout-slot.empty {
+  background: #f7fafc;
+  border-style: dashed;
+}
+
+.bs-loadout-slot .bs-bird-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.bs-loadout-slot.empty .bs-bird-icon {
+  background: transparent !important;
+  border: 1.5px dashed #c3d0da;
+  color: #9aabb8;
+  font-size: 9px;
+  box-shadow: none;
+}
+
+.bs-loadout-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #33434f;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bs-loadout-slot.empty .bs-loadout-name {
+  color: #8fa0ad;
+}
+
+.bs-bird-opts {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.bs-bird-opt {
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid #dbe4eb;
+  background: #ffffff;
+  color: #33434f;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  transition: background 0.13s ease, border-color 0.13s ease, color 0.13s ease;
+}
+
+.bs-bird-opt:hover:not(:disabled) {
+  border-color: #9fc0e8;
+  background: #eef5fc;
+}
+
+.bs-bird-opt.selected {
+  background: #e3f0ff;
+  border-color: #2f6fd6;
+  color: #1d4e9e;
+  box-shadow: 0 0 0 1px rgba(47, 111, 214, 0.22);
+}
+
+.bs-bird-opt.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #f5f7f9;
+}
+
+.bs-bird-opt:disabled {
+  cursor: not-allowed;
+}
+
+.bs-bird-opt-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.bs-bird-opt-lock {
+  font-size: 10px;
+  font-weight: 800;
+  color: #b8901f;
+  white-space: nowrap;
+}
+
+.bs-loadout-hint {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #6a7b88;
+}
+
+.bs-loadout-hint.bs-loadout-hint-warn {
+  color: #c0392b;
+  font-weight: 700;
+}
+
+.bs-card-ctrl-line {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #5c6c79;
+}
+
+.bs-start-hint {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #c0392b;
+  text-align: center;
+}
+
+/* 主菜单道具栏 */
+.bs-menu-inv-slots {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+}
+
+.bs-menu-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 8px;
+  border-radius: 13px;
+  background: #f2f6f9;
+  border: 1px solid #e2eaf0;
+  transition: opacity 0.15s ease;
+}
+
+.bs-menu-slot.empty {
+  background: #f7fafc;
+  border-style: dashed;
+}
+
+.bs-menu-slot .bs-item-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.bs-menu-slot.empty .bs-item-icon {
+  background: transparent !important;
+  border: 1.5px dashed #c3d0da;
+  color: #9aabb8;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.bs-slot-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #33434f;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bs-menu-slot.empty .bs-slot-name {
+  color: #8fa0ad;
+}
+
+.bs-menu-inv-note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #6a7b88;
+}
+
+/* 菜单底部：重置存档 + 版权说明 */
+.bs-menu-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.bs-reset-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: rgba(0, 0, 0, 0.12);
+  color: rgba(255, 255, 255, 0.9);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bs-reset-btn:hover {
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.bs-reset-btn.armed {
+  background: rgba(226, 59, 59, 0.92);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.bs-reset-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* 折叠的玩法规则 */
+.bs-rules {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--bs-ink);
+  box-shadow: 0 12px 26px rgba(20, 60, 40, 0.14), inset 0 1px 0 #ffffff;
+  padding: 0 20px;
+}
+
+.bs-rules summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 2px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--bs-ink);
+}
+
+.bs-rules summary::-webkit-details-marker {
+  display: none;
+}
+
+.bs-rules summary::before {
+  content: "▸";
+  display: inline-block;
+  font-size: 13px;
+  color: var(--bs-gold-dark);
+  transition: transform 0.15s ease;
+}
+
+.bs-rules[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.bs-rules-body {
+  padding: 0 0 16px 2px;
+  border-top: 1px dashed #d8e2e9;
+  padding-top: 12px;
+}
+
+.bs-rules-body ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.66;
+  color: var(--bs-ink-soft);
+}
+
+.bs-rules-body li strong {
+  color: var(--bs-ink);
+}
+
+.bs-rules-body li b {
+  color: #b02a63;
+}
+
+.bs-footer {
+  text-align: center;
+  font-size: 12.5px;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 6px rgba(20, 60, 40, 0.35);
+  padding-bottom: 0;
+}
+
+/* ============================================================
+ * HUD
+ * ============================================================ */
+.bs-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bs-hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.bs-hud-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bs-panel {
+  background: var(--bs-panel);
+  border: 1px solid var(--bs-line);
+  border-radius: var(--bs-radius);
+  padding: 10px 14px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.bs-vitals {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bs-vitals-label {
+  margin-bottom: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--bs-text-dim);
+}
+
+.bs-vitals-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 护盾（雨伞层数）状态 */
+.bs-shield-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--bs-text-dim);
+  transition: opacity 0.2s ease;
+}
+
+.bs-shield-row.bs-zero {
+  opacity: 0.55;
+}
+
+.bs-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bs-pip {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.06);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bs-pip.on {
+  background: var(--bs-umbrella);
+  border-color: #ff9dc4;
+  box-shadow: 0 0 6px rgba(232, 74, 138, 0.7);
+}
+
+.bs-shield-count {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--bs-umbrella);
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-hearts {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.bs-heart {
+  color: #ff5d5d;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.bs-heart.empty {
+  color: rgba(255, 255, 255, 0.18);
+  text-shadow: none;
+}
+
+.bs-vitals-sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.bs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  transition: opacity 0.2s ease;
+}
+
+.bs-chip.bs-zero {
+  opacity: 0.42;
+}
+
+.bs-chip-badge {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  flex: 0 0 auto;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.bs-chip-shield .bs-chip-badge {
+  background: var(--bs-umbrella);
+}
+
+.bs-chip-sneaker .bs-chip-badge {
+  background: var(--bs-sneaker);
+}
+
+.bs-chip-food .bs-chip-badge {
+  background: var(--bs-food);
+}
+
+.bs-chip .num {
+  min-width: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-chip .bs-keyhint {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--bs-text-dim);
+  letter-spacing: 0.5px;
+}
+
+.bs-sneaker-timer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #c9b3ff;
+}
+
+.bs-sneaker-timer .bar {
+  position: relative;
+  width: 116px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.bs-sneaker-timer .bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7a4ad6, #b99bff);
+  transition: width 0.1s linear;
+}
+
+/* ============================================================
+ * 人类模式：底部道具栏（3 格，1/2/3 或点击使用）
+ * ============================================================ */
+.bs-inventory {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.bs-inv-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: rgba(11, 22, 32, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: rgba(244, 249, 252, 0.82);
+  white-space: nowrap;
+}
+
+.bs-inv-head .bs-inv-hint {
+  color: rgba(242, 200, 75, 0.95);
+  letter-spacing: 0.5px;
+}
+
+.bs-inv-slots {
+  display: flex;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 15px;
+  background: var(--bs-panel);
+  border: 1px solid var(--bs-line);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.bs-inv-slot {
+  pointer-events: auto;
+  cursor: pointer;
+  position: relative;
+  width: 62px;
+  min-height: 52px;
+  padding: 6px 4px 4px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--bs-text);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: background 0.13s ease, border-color 0.13s ease, opacity 0.13s ease;
+}
+
+.bs-inv-slot:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.bs-inv-slot .bs-inv-key {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--bs-text-dim);
+}
+
+.bs-inv-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+}
+
+.bs-inv-slot.empty {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.025);
+  cursor: default;
+}
+
+.bs-inv-slot.empty .bs-inv-icon {
+  background: transparent;
+  border: 1.5px dashed rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 11px;
+  box-shadow: none;
+}
+
+.bs-inv-slot.empty:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.bs-inv-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--bs-text-dim);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bs-inv-slot.filled .bs-inv-name {
+  color: var(--bs-text);
+}
+
+.bs-inv-slot.unusable {
+  opacity: 0.52;
+}
+
+.bs-inv-slot.unusable:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.bs-hud-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bs-panel-soft);
+  border: 1px solid var(--bs-line);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.bs-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.bs-timer::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bs-gold);
+  box-shadow: 0 0 8px rgba(242, 200, 75, 0.8);
+}
+
+/* HUD 金币（仅人类模式） */
+.bs-coins {
+  color: #ffe084;
+}
+
+.bs-coins .bs-coin {
+  width: 14px;
+  height: 14px;
+}
+
+.bs-coins-num {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-danger {
+  background: rgba(226, 59, 59, 0.92);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  animation: bsPulse 1.1s ease-in-out infinite;
+}
+
+.bs-danger::before {
+  content: "!";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--bs-danger);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+/* 顶部中央：进度 / 人类 HP */
+.bs-hud-center {
+  flex: 0 1 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-progress-panel {
+  width: 100%;
+  max-width: 380px;
+}
+
+.bs-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--bs-text-dim);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.bs-progress-head b {
+  font-size: 14px;
+  color: var(--bs-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-progress {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.bs-progress i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7fd06f 0%, #36a852 100%);
+  box-shadow: 0 0 10px rgba(143, 208, 122, 0.6);
+  transition: width 0.1s linear;
+}
+
+.bs-progress .bs-progress-goal {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.bs-human-hp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--bs-text-dim);
+  letter-spacing: 1px;
+}
+
+.bs-human-hp-row .bs-hearts {
+  font-size: 17px;
+}
+
+/* 右上角图标按钮 */
+.bs-hud-right {
+  display: flex;
+  gap: 8px;
+}
+
+.bs-iconbtn {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid var(--bs-line);
+  background: var(--bs-panel);
+  color: var(--bs-text);
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.bs-iconbtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.bs-iconbtn:focus-visible {
+  outline: 2px solid var(--bs-gold);
+  outline-offset: 2px;
+}
+
+.bs-iconbtn .pause-glyph {
+  display: flex;
+  gap: 4px;
+}
+
+.bs-iconbtn .pause-glyph i {
+  width: 4px;
+  height: 15px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* ---------- 危险闪屏 ---------- */
+.bs-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(226, 59, 59, 0) 42%, rgba(226, 59, 59, 0.55) 100%);
+  z-index: 5;
+}
+
+.bs-flash.on {
+  animation: bsFlash 0.45s ease-out;
+}
+
+/* ============================================================
+ * 鸟类模式底栏
+ * ============================================================ */
+.bs-birdbar {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.bs-rangehint {
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ffffff;
+  background: rgba(226, 59, 59, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  animation: bsPulse 1.2s ease-in-out infinite;
+  white-space: nowrap;
+  align-self: center;
+}
+
+.bs-rangehint.in-range {
+  background: rgba(54, 168, 82, 0.94);
+  animation: none;
+}
+
+.bs-rangehint.cooldown {
+  background: rgba(242, 200, 75, 0.94);
+  color: #3a2c05;
+  animation: none;
+}
+
+.bs-birdbar-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bs-birdchips {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 15px;
+  background: var(--bs-panel);
+  border: 1px solid var(--bs-line);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.bs-birdchip {
+  position: relative;
+  width: 122px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  /* 可点击：鼠标点选控制的鸟（键盘 1/2/3 之外的替代操作） */
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.bs-birdchip:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.bs-birdchip.active {
+  background: rgba(242, 200, 75, 0.17);
+  border-color: var(--bs-gold);
+  box-shadow: 0 0 0 1px rgba(242, 200, 75, 0.45), 0 4px 16px rgba(242, 200, 75, 0.18);
+}
+
+.bs-birdchip.bribed {
+  border-color: rgba(240, 160, 42, 0.65);
+}
+
+/* 珠颈斑鸠：浅灰褐边框小标记 */
+.bs-birdchip.dove {
+  border-color: rgba(167, 154, 139, 0.55);
+}
+
+.bs-birdchip.dove .bs-bird-name {
+  color: #efe9df;
+}
+
+.bs-birdchip .range-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.bs-birdchip.in-range .range-dot {
+  background: #4ee37c;
+  box-shadow: 0 0 7px rgba(78, 227, 124, 0.95);
+}
+
+.bs-birdchip-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bs-bird-key {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.bs-birdchip.active .bs-bird-key {
+  background: var(--bs-gold);
+  color: #3a2c05;
+}
+
+.bs-bird-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+
+.bs-bird-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-birdcd {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.bs-birdcd i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c9a227, #f2c84b);
+  transition: width 0.08s linear;
+}
+
+.bs-birdchip.bribed .bs-birdcd i {
+  background: linear-gradient(90deg, #b46e12, #f0a02a);
+}
+
+.bs-bird-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--bs-text-dim);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.bs-bird-state .st-bribed {
+  color: var(--bs-food);
+  font-weight: 800;
+}
+
+.bs-bird-state .st-busy {
+  color: var(--bs-text-dim);
+}
+
+.bs-bird-state .st-ready {
+  color: var(--bs-gold);
+  font-weight: 800;
+}
+
+/* 屎型选择 */
+.bs-poops {
+  padding: 6px 8px;
+  border-radius: 15px;
+  background: var(--bs-panel);
+  border: 1px solid var(--bs-line);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.bs-poops-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--bs-text-dim);
+}
+
+.bs-poops-opts {
+  display: flex;
+  gap: 5px;
+}
+
+.bs-poopbtn {
+  pointer-events: auto;
+  cursor: pointer;
+  min-width: 50px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--bs-text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  line-height: 1.3;
+  transition: background 0.13s ease, border-color 0.13s ease, color 0.13s ease;
+}
+
+.bs-poopbtn .k {
+  font-size: 8.5px;
+  font-weight: 700;
+  opacity: 0.55;
+  letter-spacing: 0.5px;
+}
+
+.bs-poopbtn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.bs-poopbtn.active {
+  background: linear-gradient(180deg, #f7d76b, #e7b32e);
+  border-color: var(--bs-gold);
+  color: #3a2c05;
+}
+
+.bs-poopbtn.active .k {
+  opacity: 0.65;
+}
+
+/* ============================================================
+ * Toast
+ * ============================================================ */
+.bs-toasts {
+  position: absolute;
+  top: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 640px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.bs-toast {
+  max-width: 100%;
+  padding: 9px 18px;
+  border-radius: 12px;
+  background: rgba(10, 22, 32, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 4px solid var(--bs-gold);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+  animation: bsToastIn 0.18s ease-out;
+}
+
+.bs-toast.kind-good {
+  border-left-color: #4ee37c;
+}
+
+.bs-toast.kind-bad {
+  border-left-color: var(--bs-danger);
+}
+
+.bs-toast.kind-gold {
+  border-left-color: var(--bs-gold);
+}
+
+.bs-toast.kind-info {
+  border-left-color: var(--bs-sky);
+}
+
+.bs-toast.kind-warn {
+  border-left-color: var(--bs-food);
+}
+
+.bs-toast.out {
+  animation: bsToastOut 0.28s ease-in forwards;
+}
+
+/* ============================================================
+ * 模态框（暂停 / 帮助 / 结算）
+ * ============================================================ */
+.bs-modal-screen {
+  background: rgba(5, 13, 20, 0.64);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  z-index: 20;
+  padding: 20px;
+}
+
+.bs-modal {
+  width: min(580px, 100%);
+  padding: 30px 34px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(18, 34, 48, 0.97), rgba(10, 21, 31, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 34px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-align: center;
+  color: var(--bs-text);
+}
+
+.bs-modal h2 {
+  margin: 0 0 6px;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.bs-modal-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--bs-text-dim);
+  letter-spacing: 1px;
+}
+
+/* 暂停卡里的简版操作提示 */
+.bs-pause-controls {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(244, 249, 252, 0.82);
+}
+
+.bs-pause-ctrl-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bs-pause-ctrl-row b {
+  flex: 0 0 auto;
+  min-width: 30px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--bs-gold);
+}
+
+/* 暂停 */
+.bs-pause-badge {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: rgba(242, 200, 75, 0.14);
+  border: 1px solid rgba(242, 200, 75, 0.4);
+  box-shadow: 0 0 22px rgba(242, 200, 75, 0.16);
+}
+
+.bs-pause-badge i {
+  width: 6px;
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ffe084, #e7b32e);
+}
+
+/* 帮助（规则速查） */
+.bs-modal-help {
+  width: min(880px, 100%);
+  text-align: left;
+  max-height: 88vh;
+  overflow: auto;
+}
+
+/* 帮助弹窗右上角常驻关闭按钮（小屏滚动时也可关闭） */
+.bs-modal-close {
+  pointer-events: auto;
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(11, 22, 32, 0.82);
+  color: var(--bs-text);
+  font: inherit;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.bs-modal-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: rotate(90deg);
+}
+
+.bs-modal-close:focus-visible {
+  outline: 2px solid var(--bs-gold);
+  outline-offset: 2px;
+}
+
+.bs-modal-help h2 {
+  text-align: center;
+}
+
+.bs-helps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+  margin-top: 18px;
+}
+
+.bs-help-block {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bs-help-block h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--bs-gold);
+}
+
+.bs-help-block.full {
+  grid-column: 1 / -1;
+}
+
+.bs-help-block .row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 5px 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(244, 249, 252, 0.86);
+}
+
+.bs-help-block .row .keys {
+  flex: 0 0 auto;
+  min-width: 82px;
+}
+
+.bs-modal-help .bs-btns {
+  justify-content: center;
+  /* 720p 下帮助弹窗内容较长，让底部按钮吸附可见，避免必须滚动到底才能关闭 */
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 10px 0 4px;
+  background: linear-gradient(to top, rgba(18, 26, 42, 0.99) 0%, rgba(18, 26, 42, 0.99) 72%, rgba(18, 26, 42, 0.6) 100%);
+}
+
+/* 结算 */
+.bs-modal-result {
+  width: min(620px, 100%);
+}
+
+.bs-result-badge {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 900;
+  color: #3a2c05;
+  background: linear-gradient(180deg, #ffe084, #e7b32e);
+  box-shadow: 0 8px 0 #a8801c, 0 18px 36px rgba(0, 0, 0, 0.4);
+  animation: bsBadgePop 0.4s cubic-bezier(0.2, 1.6, 0.5, 1);
+}
+
+.bs-modal-result.lose .bs-result-badge {
+  color: #ffffff;
+  background: linear-gradient(180deg, #8d9aa8, #4c5a68);
+  box-shadow: 0 8px 0 #2c3742, 0 18px 36px rgba(0, 0, 0, 0.4);
+}
+
+.bs-modal-result.lose h2 {
+  color: #dfe7ee;
+}
+
+.bs-result-reason {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--bs-text-dim);
+  letter-spacing: 0.5px;
+}
+
+/* 结算金币奖励 */
+.bs-result-coins {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.bs-coin-cell {
+  min-width: 128px;
+  padding: 9px 20px;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: rgba(242, 200, 75, 0.1);
+  border: 1px solid rgba(242, 200, 75, 0.32);
+}
+
+.bs-coin-cell .lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--bs-text-dim);
+}
+
+.bs-coin-cell .val {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--bs-gold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.bs-result-coins.no-earn .bs-earn-val {
+  color: var(--bs-text-dim);
+}
+
+.bs-result-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.bs-stat {
+  padding: 12px 8px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bs-stat .label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--bs-text-dim);
+}
+
+.bs-stat .value {
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--bs-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+ * 动画
+ * ============================================================ */
+@keyframes bsPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes bsFlash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bsToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bsToastOut {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@keyframes bsBadgePop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-14deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-ui *,
+  .bs-ui *::before,
+  .bs-ui *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+}
+
+/* ============================================================
+ * 响应式（主要面向 1280×720 及以上；向下做降级）
+ * ============================================================ */
+@media (max-height: 800px) {
+  .bs-menu {
+    padding: 12px 20px;
+  }
+
+  .bs-menu-inner {
+    gap: 11px;
+  }
+
+  .bs-hero-badge {
+    width: 44px;
+    height: 44px;
+    font-size: 23px;
+    margin-bottom: 5px;
+  }
+
+  .bs-hero h1 {
+    font-size: clamp(30px, 3.6vw, 44px);
+    letter-spacing: 2px;
+  }
+
+  .bs-subtitle {
+    font-size: 14px;
+    margin-top: 3px;
+  }
+
+  .bs-wallet-row {
+    margin-top: 6px;
+    gap: 10px;
+  }
+
+  .bs-wallet {
+    padding: 4px 13px;
+  }
+
+  .bs-wallet-num {
+    font-size: 18px;
+  }
+
+  .bs-wallet-tip {
+    display: none;
+  }
+
+  .bs-card {
+    padding: 12px 16px 14px;
+    gap: 8px;
+  }
+
+  .bs-card h2 {
+    font-size: 21px;
+  }
+
+  .bs-card-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+    border-radius: 11px;
+  }
+
+  .bs-card-desc {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .bs-controls {
+    padding: 8px 10px;
+    gap: 3px;
+    font-size: 12px;
+  }
+
+  .bs-card .bs-btn {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+
+  .bs-econ-card {
+    padding: 11px 14px 12px;
+  }
+
+  .bs-econ-head {
+    margin-bottom: 7px;
+  }
+
+  .bs-econ-head h3 {
+    font-size: 14px;
+  }
+
+  .bs-shop-card {
+    padding: 6px 8px 7px;
+    gap: 4px;
+  }
+
+  .bs-shop-desc {
+    height: 40px;
+    font-size: 9.5px;
+    line-height: 1.45;
+  }
+
+  .bs-shop-top .bs-item-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  .bs-shop-name {
+    font-size: 12px;
+  }
+
+  .bs-price {
+    font-size: 11.5px;
+  }
+
+  .bs-buy {
+    padding: 3px 5px;
+    font-size: 11px;
+  }
+
+  .bs-menu-slot {
+    padding: 7px 6px;
+    gap: 5px;
+  }
+
+  .bs-menu-slot .bs-item-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .bs-menu-inv-note {
+    margin-top: 7px;
+    font-size: 10.5px;
+  }
+
+  .bs-rules summary {
+    padding: 10px 2px;
+    font-size: 14px;
+  }
+
+  .bs-pause-controls {
+    margin-top: 12px;
+    padding: 8px 12px;
+  }
+
+  .bs-result-coins {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .bs-hud-center {
+    flex-basis: 300px;
+  }
+
+  .bs-birdchip {
+    width: 118px;
+  }
+
+  .bs-birdbar-row {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 980px) {
+  .bs-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .bs-economy {
+    grid-template-columns: 1fr;
+  }
+
+  .bs-helps {
+    grid-template-columns: 1fr;
+  }
+
+  .bs-hud-top {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .bs-hud-center {
+    flex-basis: 240px;
+  }
+
+  .bs-progress-panel {
+    max-width: 240px;
+  }
+
+  .bs-result-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .bs-hud-center {
+    display: none;
+  }
+
+  .bs-wallet-tip {
+    display: none;
+  }
+
+  .bs-shop-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bs-birdchip {
+    width: 100px;
+  }
+
+  .bs-birdchips {
+    padding: 6px;
+  }
+
+  .bs-toasts {
+    top: 88px;
+  }
+
+  .bs-hero h1 {
+    font-size: 32px;
+    letter-spacing: 2px;
+  }
+
+  .bs-modal {
+    padding: 22px 20px;
+  }
+
+  .bs-modal h2 {
+    font-size: 22px;
+  }
+
+  .bs-inv-slot {
+    width: 52px;
+    min-height: 50px;
+  }
+
+  .bs-inv-head {
+    display: none;
+  }
+}
+
+/* 大屏（1600p 以上）适度放大 HUD，避免过于细小 */
+@media (min-width: 1600px) {
+  .bs-panel {
+    padding: 12px 16px;
+  }
+
+  .bs-hearts {
+    font-size: 24px;
+  }
+
+  .bs-chip {
+    font-size: 14px;
+    padding: 3px 10px 3px 4px;
+  }
+
+  .bs-chip-badge {
+    width: 25px;
+    height: 25px;
+    font-size: 13px;
+  }
+
+  .bs-badge {
+    font-size: 14px;
+    padding: 6px 14px;
+  }
+
+  .bs-timer {
+    font-size: 17px;
+  }
+
+  .bs-sneaker-timer {
+    font-size: 12.5px;
+  }
+
+  .bs-iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .bs-progress-head {
+    font-size: 13.5px;
+  }
+
+  .bs-progress-head b {
+    font-size: 15px;
+  }
+
+  .bs-rangehint {
+    font-size: 14px;
+  }
+
+  .bs-birdchips {
+    gap: 7px;
+    padding: 7px;
+  }
+
+  .bs-birdchip {
+    width: 134px;
+    padding: 8px 10px;
+  }
+
+  .bs-bird-name {
+    font-size: 14px;
+  }
+
+  .bs-bird-state {
+    font-size: 10.5px;
+  }
+
+  .bs-bird-key {
+    width: 17px;
+    height: 17px;
+    font-size: 11px;
+  }
+
+  .bs-poopbtn {
+    min-width: 56px;
+    font-size: 12.5px;
+    padding: 6px 9px;
+  }
+
+  .bs-poopbtn .k {
+    font-size: 9.5px;
+  }
+
+  .bs-poops-label {
+    font-size: 10.5px;
+  }
+
+  .bs-wallet-num {
+    font-size: 24px;
+  }
+
+  .bs-wallet-lbl {
+    font-size: 12.5px;
+  }
+
+  .bs-econ-head h3 {
+    font-size: 17px;
+  }
+
+  .bs-shop-name {
+    font-size: 14.5px;
+  }
+
+  .bs-shop-desc {
+    height: 50px;
+    font-size: 11px;
+  }
+
+  .bs-shop-top .bs-item-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .bs-buy {
+    padding: 6px 10px;
+    font-size: 13.5px;
+  }
+
+  .bs-menu-slot .bs-item-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
+  }
+
+  .bs-slot-name {
+    font-size: 12.5px;
+  }
+
+  .bs-menu-inv-note {
+    font-size: 12px;
+  }
+
+  .bs-inv-slot {
+    width: 70px;
+    min-height: 62px;
+  }
+
+  .bs-inv-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .bs-inv-name {
+    font-size: 10.5px;
+  }
+
+  .bs-coin-cell .val {
+    font-size: 24px;
+  }
+}
+
+/* 720p 及以下：主菜单进一步压缩，保证底部“重置存档/版权”可见 */
+@media (max-height: 760px) {
+  .bs-menu {
+    padding: 8px 18px;
+  }
+
+  .bs-menu-inner {
+    gap: 6px;
+  }
+
+  .bs-hero-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+    margin-bottom: 2px;
+    border-radius: 11px;
+  }
+
+  .bs-hero h1 {
+    font-size: clamp(28px, 3.2vw, 36px);
+    letter-spacing: 2px;
+  }
+
+  .bs-subtitle {
+    font-size: 12.5px;
+    margin-top: 2px;
+    letter-spacing: 1.5px;
+  }
+
+  .bs-wallet-row {
+    margin-top: 2px;
+    gap: 8px;
+  }
+
+  .bs-wallet {
+    padding: 2px 11px;
+    gap: 6px;
+  }
+
+  .bs-wallet-num {
+    font-size: 16px;
+  }
+
+  .bs-wallet-lbl {
+    font-size: 10.5px;
+  }
+
+  .bs-cards {
+    gap: 12px;
+  }
+
+  .bs-card {
+    padding: 9px 14px 10px;
+    gap: 6px;
+    border-radius: 16px;
+  }
+
+  .bs-card-head {
+    gap: 8px;
+  }
+
+  .bs-card h2 {
+    font-size: 19px;
+  }
+
+  .bs-card-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    border-radius: 9px;
+  }
+
+  .bs-card-desc {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .bs-controls {
+    padding: 6px 9px;
+    gap: 1px;
+    font-size: 11.5px;
+  }
+
+  .bs-controls .keys {
+    min-width: 80px;
+  }
+
+  .bs-controls li {
+    line-height: 1.35;
+  }
+
+  .bs-kbd,
+  kbd {
+    font-size: 11px;
+    padding: 1px 6px;
+  }
+
+  .bs-card .bs-btn {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+
+  .bs-econ-card {
+    padding: 8px 10px 9px;
+    border-radius: 14px;
+  }
+
+  .bs-econ-head {
+    margin-bottom: 5px;
+  }
+
+  .bs-econ-head h3 {
+    font-size: 13px;
+    letter-spacing: 1.5px;
+  }
+
+  .bs-econ-hint {
+    font-size: 10.5px;
+  }
+
+  .bs-shop-card {
+    padding: 4px 6px 5px;
+    gap: 2px;
+    border-radius: 9px;
+  }
+
+  .bs-shop-top {
+    gap: 4px;
+  }
+
+  .bs-shop-top .bs-item-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+    border-radius: 5px;
+  }
+
+  .bs-shop-name {
+    font-size: 11.5px;
+  }
+
+  .bs-price {
+    font-size: 11px;
+  }
+
+  .bs-shop-desc {
+    height: 37px;
+    font-size: 9px;
+    line-height: 1.37;
+  }
+
+  .bs-buy {
+    padding: 2.5px 5px;
+    font-size: 10.5px;
+  }
+
+  .bs-menu-inv-slots {
+    gap: 7px;
+  }
+
+  .bs-menu-slot {
+    padding: 6px 5px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+
+  .bs-menu-slot .bs-item-icon {
+    width: 27px;
+    height: 27px;
+    font-size: 13px;
+  }
+
+  .bs-slot-name {
+    font-size: 10.5px;
+  }
+
+  .bs-menu-inv-note {
+    margin-top: 6px;
+    font-size: 9.5px;
+  }
+
+  .bs-rules {
+    padding: 0 16px;
+  }
+
+  .bs-rules summary {
+    padding: 7px 2px;
+    font-size: 13px;
+  }
+
+  .bs-menu-foot {
+    gap: 10px;
+  }
+
+  .bs-footer {
+    font-size: 11px;
+  }
+
+  .bs-reset-btn {
+    padding: 3px 10px;
+    font-size: 10.5px;
+  }
+}
+
+/* 720p 及以下：帮助弹窗更紧凑，减少滚动 */
+@media (max-height: 760px) {
+  .bs-modal-help {
+    padding: 16px 20px;
+    max-height: 92vh;
+  }
+
+  .bs-helps {
+    gap: 10px 14px;
+    margin-top: 12px;
+  }
+
+  .bs-help-block {
+    padding: 10px 12px;
+    border-radius: 11px;
+  }
+
+  .bs-help-block h3 {
+    font-size: 12.5px;
+    margin-bottom: 5px;
+  }
+
+  .bs-help-block .row {
+    font-size: 11.5px;
+    margin: 3px 0;
+  }
+
+  .bs-modal-help .bs-btns {
+    margin-top: 14px;
+  }
+
+  .bs-modal-close {
+    top: 12px;
+    right: 14px;
+    width: 38px;
+    height: 38px;
+    font-size: 22px;
+  }
+}
+
+/* ============================================================
+ * v1.3 响应式：鸟种商店 + 出战阵容
+ * ============================================================ */
+@media (max-height: 800px) {
+  .bs-economy {
+    gap: 10px;
+  }
+
+  .bs-loadout {
+    padding: 6px 9px;
+    gap: 4px;
+  }
+
+  .bs-loadout-title {
+    font-size: 10.5px;
+  }
+
+  .bs-loadout-count {
+    font-size: 11px;
+  }
+
+  .bs-loadout-slot {
+    padding: 3px 5px;
+  }
+
+  .bs-loadout-slot .bs-bird-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+    border-radius: 5px;
+  }
+
+  .bs-loadout-name {
+    font-size: 10px;
+  }
+
+  .bs-bird-opt {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+
+  .bs-loadout-hint {
+    font-size: 9.5px;
+  }
+
+  .bs-card-ctrl-line {
+    font-size: 10.5px;
+  }
+
+  .bs-birdshop-desc {
+    height: 34px;
+    font-size: 9px;
+  }
+
+  .bs-birdshop-card {
+    padding: 6px 8px 7px;
+    gap: 4px;
+  }
+
+  .bs-bird-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+    border-radius: 7px;
+  }
+
+  .bs-birdshop-name {
+    font-size: 12px;
+  }
+
+  .bs-birdshop-card .bs-buy {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 760px) {
+  .bs-economy {
+    gap: 8px;
+  }
+
+  .bs-econ-head {
+    margin-bottom: 4px;
+  }
+
+  .bs-loadout {
+    padding: 5px 8px;
+    gap: 3px;
+  }
+
+  .bs-loadout-slot {
+    padding: 2px 5px;
+    gap: 4px;
+  }
+
+  .bs-loadout-slot .bs-bird-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+  }
+
+  .bs-loadout-name {
+    font-size: 9.5px;
+  }
+
+  .bs-loadout-title,
+  .bs-loadout-count {
+    font-size: 10px;
+  }
+
+  .bs-bird-opt {
+    font-size: 9.5px;
+    padding: 2px 6px;
+  }
+
+  .bs-loadout-hint {
+    font-size: 9px;
+  }
+
+  .bs-card-ctrl-line {
+    font-size: 9.5px;
+  }
+
+  .bs-birdshop-desc {
+    height: 28px;
+    font-size: 8.5px;
+  }
+
+  .bs-birdshop-card {
+    padding: 5px 7px 6px;
+    gap: 3px;
+  }
+
+  .bs-bird-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+
+  .bs-birdshop-name {
+    font-size: 11px;
+  }
+
+  .bs-birdshop-card .bs-buy {
+    padding: 2.5px 5px;
+    font-size: 10.5px;
+  }
+
+  .bs-card .bs-btn {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 980px) {
+  .bs-economy {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .bs-shop-card-wrap {
+    grid-column: 1 / -1;
+  }
+
+  .bs-shop-cards {
+    gap: 8px;
+  }
+
+  .bs-shop-desc {
+    height: 44px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .bs-economy {
+    grid-template-columns: 1fr;
+  }
+
+  .bs-shop-card-wrap {
+    grid-column: auto;
+  }
+
+  .bs-shop-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1600px) {
+  .bs-loadout-title {
+    font-size: 12px;
+  }
+
+  .bs-loadout-count {
+    font-size: 13px;
+  }
+
+  .bs-loadout-slot .bs-bird-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .bs-loadout-name {
+    font-size: 12px;
+  }
+
+  .bs-bird-opt {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+
+  .bs-loadout-hint {
+    font-size: 11px;
+  }
+
+  .bs-card-ctrl-line {
+    font-size: 12px;
+  }
+
+  .bs-birdshop-name {
+    font-size: 14.5px;
+  }
+
+  .bs-birdshop-desc {
+    height: 46px;
+    font-size: 10.5px;
+  }
+}
+
+/* ============================================================
+ * v2.0：红隼 + 5 张商店卡 + 道具栏容量（第 3 格锁定）
+ * ============================================================ */
+.bs-economy {
+  grid-template-columns: 3.45fr 0.86fr 0.94fr;
+  gap: 10px;
+}
+
+.bs-econ-card {
+  padding: 12px 14px 14px;
+}
+
+.bs-shop-card-wrap .bs-shop-cards {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.bs-shop-card {
+  gap: 3px;
+  padding: 6px 6px 7px;
+  border-radius: 10px;
+}
+
+.bs-shop-top {
+  gap: 4px;
+}
+
+.bs-shop-top .bs-item-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+
+.bs-shop-name {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-price {
+  font-size: 10.5px;
+  gap: 2px;
+}
+
+.bs-price .bs-coin {
+  width: 10px;
+  height: 10px;
+}
+
+.bs-shop-desc {
+  height: 36px;
+  font-size: 8.5px;
+  line-height: 1.4;
+}
+
+.bs-shop-card .bs-buy {
+  padding: 3px 4px;
+  font-size: 10.5px;
+  border-radius: 6px;
+}
+
+.bs-shop-card.is-owned {
+  background: #eaf7ee;
+  border-color: #bfe3c8;
+}
+
+.bs-shop-card.is-owned .bs-buy {
+  background: #dfe8ee;
+  border-color: #cfdae2;
+  color: #5c6c79;
+  box-shadow: none;
+}
+
+/* 道具栏第 3 格锁定（v2.0） */
+.bs-menu-slot.locked,
+.bs-inv-slot.locked {
+  background: repeating-linear-gradient(45deg, #e9eef2 0 6px, #dde5eb 6px 12px) !important;
+  border: 1px dashed #b6c3cd !important;
+  box-shadow: none !important;
+  opacity: 0.92;
+  cursor: not-allowed;
+}
+
+.bs-menu-slot.locked .bs-item-icon,
+.bs-inv-slot.locked .bs-inv-icon {
+  background: transparent !important;
+  border: 1px dashed #b6c3cd;
+  box-shadow: none;
+  color: #8a99a6;
+  font-size: 12px;
+}
+
+.bs-menu-slot.locked .bs-slot-name,
+.bs-inv-slot.locked .bs-inv-name {
+  color: #8a99a6;
+}
+
+.bs-menu-slot.locked .bs-item-icon {
+  width: 26px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 窄桌面：5 卡仍保持一行，压缩文字 */
+@media (max-width: 1180px) {
+  .bs-shop-card-wrap .bs-shop-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .bs-shop-desc {
+    height: 33px;
+    font-size: 8px;
+  }
+
+  .bs-shop-top .bs-item-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* v2.0 布局微调：5 卡商店后仍保证 1440×900 / 1280×720 菜单页脚可见 */
+.bs-economy {
+  gap: 8px;
+}
+
+.bs-econ-card {
+  padding: 9px 12px 10px;
+}
+
+.bs-econ-head {
+  margin-bottom: 6px;
+}
+
+.bs-shop-card {
+  gap: 2px;
+  padding: 5px 5px 6px;
+}
+
+.bs-shop-card .bs-shop-desc {
+  height: 30px;
+  -webkit-line-clamp: 2;
+}
+
+.bs-shop-card .bs-buy {
+  padding: 2px 4px;
+  font-size: 10px;
+}
+
+.bs-birdshop-cards .bs-bird-shop-name,
+.bs-menu-inv-note {
+  margin-top: 6px;
+}
+
+.bs-menu-inv-note {
+  margin-bottom: 0;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.bs-rules {
+  margin-top: 8px;
+}
+
+.bs-menu-inner {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+/* v2.0：桌面中等高度（<=940px，如 1440×900/1280×720）压缩菜单纵向占用，保证 5 卡商店后页脚仍可见 */
+@media (min-width: 1000px) and (max-height: 940px) {
+  .bs-menu {
+    padding: 10px 16px;
+  }
+
+  .bs-menu-inner {
+    gap: 10px;
+  }
+
+  .bs-hero-badge {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 4px;
+    border-radius: 13px;
+    font-size: 21px;
+  }
+
+  .bs-hero h1 {
+    font-size: clamp(28px, 3.2vw, 38px);
+    letter-spacing: 2px;
+  }
+
+  .bs-subtitle {
+    margin-top: 2px;
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  .bs-cards {
+    gap: 14px;
+  }
+
+  .bs-card {
+    gap: 7px;
+    padding: 11px 16px 13px;
+    border-radius: 16px;
+  }
+
+  .bs-controls {
+    padding: 7px 10px;
+    gap: 3px;
+    font-size: 12px;
+  }
+
+  .bs-controls li {
+    line-height: 1.35;
+  }
+
+  .bs-card .bs-btn {
+    padding: 9px 12px;
+    font-size: 15px;
+  }
+
+  .bs-rules {
+    padding: 0 16px;
+  }
+
+  .bs-econ-card {
+    padding: 8px 11px 9px;
+  }
+
+  .bs-econ-head {
+    margin-bottom: 5px;
+  }
+
+  .bs-menu-foot {
+    gap: 12px;
+  }
+}
+
+/* ============================================================
+ * v3.0：双模式难度选择 + 困难标识 + 困难鸟类禁用散弹
+ * ============================================================ */
+.bs-diff {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.bs-diff-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #6a7b88;
+  white-space: nowrap;
+}
+
+.bs-diff-btns {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: #eef3f7;
+  border: 1px solid #e2eaf0;
+}
+
+.bs-diff-btn {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: #5c6c79;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.bs-diff-btn:hover:not(.active) {
+  background: #e2ebf2;
+}
+
+.bs-diff-btn.active {
+  background: linear-gradient(180deg, #5a99f2, #2f6fd6);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(20, 60, 120, 0.25);
+}
+
+.bs-diff-hint {
+  margin: -2px 0 0;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #fff6e0;
+  border-left: 3px solid #f0c96a;
+  color: #7a5200;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.bs-diff-badge {
+  background: rgba(226, 59, 59, 0.92) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  letter-spacing: 1px;
+  font-weight: 900;
+}
+
+.bs-result-diff {
+  margin: -2px 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #6a7b88;
+}
+
+.bs-poopbtn.banned,
+.bs-poopbtn:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+  cursor: not-allowed;
+}
+
+/* 中等高度桌面：压缩难度选择行，保证菜单页脚仍可见 */
+@media (min-width: 1000px) and (max-height: 940px) {
+  .bs-diff-label {
+    font-size: 10.5px;
+  }
+
+  .bs-diff-btn {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
+
+  .bs-diff-hint {
+    padding: 3px 8px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+}

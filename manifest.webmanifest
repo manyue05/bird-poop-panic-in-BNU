@@ -1,0 +1,27 @@
+{
+  "name": "师大天屎·速速躲避",
+  "short_name": "师大天屎",
+  "description": "被鸟屎砸死前的幻想：横版躲鸟屎 H5 小游戏",
+  "lang": "zh-CN",
+  "start_url": "./mobile.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#d9f2fb",
+  "theme_color": "#8fd3f4",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

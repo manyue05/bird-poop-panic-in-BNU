@@ -3565,3 +3565,594 @@ kbd {
     line-height: 1.35;
   }
 }
+
+/* ============================================================
+ * v4.0：擦身而过飘字 / 震屏 / 成就面板
+ * ============================================================ */
+/* 擦身而过飘字层（HUD 之上、弹窗之下） */
+.bs-nearmiss-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bs-nearmiss {
+  position: absolute;
+  right: clamp(18px, 8vw, 120px);
+  bottom: calc(44% + var(--miss-offset, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  color: #ffe084;
+  text-align: right;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 0 20px rgba(255, 196, 40, 0.55);
+  animation: bsNearMissFloat 1.25s cubic-bezier(0.22, 0.7, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.bs-nearmiss b {
+  font-size: clamp(20px, 2.6vw, 30px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #ffd75e;
+}
+
+.bs-nearmiss-streak {
+  font-size: clamp(12px, 1.4vw, 16px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffe9a8;
+}
+
+.bs-nearmiss-redtag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(226, 59, 59, 0.18);
+  border: 1px solid rgba(226, 59, 59, 0.5);
+  color: #ffd0d0;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-shadow: none;
+}
+
+.bs-nearmiss.red {
+  color: #ff6a6a;
+  text-shadow: 0 2px 0 rgba(80, 0, 0, 0.45), 0 0 22px rgba(255, 60, 60, 0.6);
+}
+
+.bs-nearmiss.red b {
+  color: #ff5555;
+}
+
+.bs-nearmiss.red .bs-nearmiss-streak {
+  color: #ffb3b3;
+}
+
+@keyframes bsNearMissFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-44px) scale(0.97);
+  }
+}
+
+/* 红色擦身：画布轻震 */
+@keyframes bsShake {
+  0% { transform: translate(0, 0); }
+  15% { transform: translate(-5px, 2px); }
+  30% { transform: translate(4px, -3px); }
+  45% { transform: translate(-4px, -1px); }
+  60% { transform: translate(3px, 2px); }
+  75% { transform: translate(-2px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+
+.bs-shake {
+  animation: bsShake 0.32s linear both;
+}
+
+/* 主菜单底部「成就」按钮 */
+.bs-menu-achbtn {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(242, 200, 75, 0.55);
+  background: rgba(242, 200, 75, 0.12);
+  color: #3a2c05;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bs-menu-achbtn:hover {
+  background: rgba(242, 200, 75, 0.3);
+}
+
+/* 成就面板 */
+.bs-modal-ach {
+  width: min(900px, 94vw);
+  text-align: left;
+  max-height: 88vh;
+  overflow: auto;
+}
+
+.bs-ach-sub {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  color: var(--bs-text-dim);
+  letter-spacing: 0.5px;
+}
+
+.bs-ach-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0 4px;
+}
+
+.bs-ach-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.bs-ach-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.bs-ach-badge {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background: rgba(242, 200, 75, 0.14);
+  border: 1px solid rgba(242, 200, 75, 0.35);
+}
+
+.bs-ach-badge.coffee {
+  background: rgba(160, 110, 70, 0.22);
+  border-color: rgba(200, 150, 100, 0.4);
+}
+
+.bs-ach-namebox {
+  flex: 1;
+  min-width: 0;
+}
+
+.bs-ach-namebox h3 {
+  margin: 1px 0 3px;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffffff;
+}
+
+.bs-ach-desc {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--bs-text-dim);
+}
+
+.bs-ach-full {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(242, 200, 75, 0.16);
+  border: 1px solid rgba(242, 200, 75, 0.42);
+  color: #ffe9a8;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.bs-ach-stars {
+  display: flex;
+  gap: 4px;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.bs-ach-star {
+  color: rgba(255, 255, 255, 0.16);
+  text-shadow: none;
+}
+
+.bs-ach-star.lit {
+  color: var(--bs-gold);
+  text-shadow: 0 0 10px rgba(242, 200, 75, 0.5);
+}
+
+.bs-ach-bar-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--bs-text-dim);
+}
+
+.bs-ach-count {
+  font-weight: 800;
+  color: rgba(244, 249, 252, 0.85);
+}
+
+.bs-ach-next {
+  font-weight: 700;
+}
+
+.bs-ach-bar {
+  position: relative;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.bs-ach-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffe084, #e7b32e);
+  transition: width 0.25s ease;
+}
+
+.bs-ach-foot {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: rgba(244, 249, 252, 0.55);
+}
+
+.bs-ach-hint {
+  font-weight: 700;
+}
+
+@media (max-height: 780px) {
+  .bs-modal-ach {
+    padding: 22px 26px;
+  }
+
+  .bs-ach-card {
+    padding: 11px 13px;
+    gap: 7px;
+  }
+
+  .bs-ach-stars {
+    font-size: 20px;
+  }
+
+  .bs-ach-namebox h3 {
+    font-size: 15px;
+  }
+
+  .bs-ach-desc {
+    font-size: 10.5px;
+  }
+
+  .bs-ach-cards {
+    gap: 10px;
+    margin: 12px 0 2px;
+  }
+}
+
+/* ============================================================
+ * v4.1：无尽模式入口 / HUD / 结算 / 4 成就卡
+ * ============================================================ */
+/* 主菜单底部无尽模式按钮 */
+.bs-endless-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(111, 168, 255, 0.65);
+  background: rgba(47, 111, 214, 0.14);
+  color: #1d4a8a;
+  font: inherit;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.bs-endless-btn:hover:not(:disabled) {
+  background: rgba(47, 111, 214, 0.24);
+}
+
+.bs-endless-btn:disabled,
+.bs-endless-btn.locked {
+  cursor: not-allowed;
+  opacity: 0.58;
+  border-color: rgba(60, 90, 120, 0.35);
+  background: rgba(0, 0, 0, 0.1);
+  color: #4d6474;
+}
+
+.bs-endless-name {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.bs-endless-status {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.bs-endless-btn.unlocked {
+  background: rgba(47, 111, 214, 0.18);
+}
+
+/* 无尽 HUD 角标 */
+.bs-endless-badge {
+  background: linear-gradient(180deg, #ffe084, #f0a02a);
+  color: #3a2c05;
+  font-weight: 900;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 8px rgba(240, 160, 42, 0.25);
+}
+
+/* 无尽结算 */
+.bs-result-endless {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bs-result-endless-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.bs-result-endless-row .label {
+  color: var(--bs-text-dim);
+  font-weight: 700;
+}
+
+.bs-result-endless-row .value {
+  color: var(--bs-gold);
+  font-size: 15px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-endless-record {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(78, 227, 124, 0.16);
+  border: 1px solid rgba(78, 227, 124, 0.45);
+  color: #bdf7cf;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.bs-modal-result.endless .bs-result-badge {
+  background: rgba(242, 200, 75, 0.16);
+  border-color: rgba(242, 200, 75, 0.5);
+  color: #ffe084;
+}
+
+/* 成就 4 卡（桌面 2×2） */
+.bs-ach-card.bs-ach-best .bs-ach-badge {
+  background: rgba(111, 168, 255, 0.16);
+  border-color: rgba(111, 168, 255, 0.4);
+}
+
+.bs-ach-card.bs-ach-best .bs-ach-count {
+  color: #cfe3ff;
+}
+
+@media (max-height: 780px) {
+  .bs-ach-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 680px) {
+  .bs-ach-card .bs-ach-desc {
+    display: none;
+  }
+
+  .bs-ach-foot {
+    display: none;
+  }
+
+  .bs-ach-card {
+    padding: 9px 11px;
+    gap: 5px;
+  }
+}
+
+/* ============================================================
+ * v4.2：雨燕/短耳鸮商店、阵容、机制提示
+ * ============================================================ */
+/* 商店列加宽 + 3 张鸟种卡横排，避免撑高菜单 */
+.bs-economy {
+  grid-template-columns: 2.2fr 1.15fr 0.95fr;
+}
+
+.bs-birdshop-cards {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bs-birdshop-card {
+  flex: 1 1 calc(33.333% - 4px);
+  min-width: 0;
+  padding: 6px 7px 7px;
+  gap: 3px;
+}
+
+.bs-birdshop-name {
+  font-size: 12px;
+}
+
+.bs-birdshop-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 9.5px;
+  line-height: 1.35;
+  min-height: 0;
+}
+
+.bs-birdshop-card .bs-buy {
+  min-height: 26px;
+  padding: 3px 6px;
+  font-size: 10.5px;
+}
+
+.bs-birdshop-card .bs-price {
+  font-size: 10.5px;
+}
+
+/* 阵容：6 鸟种 pill 紧凑换行，不撑高模式卡 */
+.bs-bird-opts {
+  gap: 4px;
+}
+
+.bs-bird-opt {
+  font-size: 10px;
+  padding: 2px 7px;
+}
+
+@media (max-height: 940px) {
+  .bs-birdshop-card {
+    padding: 5px 6px 6px;
+  }
+
+  .bs-birdshop-desc {
+    -webkit-line-clamp: 2;
+    font-size: 9px;
+  }
+
+  .bs-bird-opts {
+    gap: 3px;
+  }
+
+  .bs-bird-opt {
+    font-size: 9.5px;
+    padding: 2px 6px;
+  }
+}
+
+/* 机制提示（雨燕斜风 / 短耳鸮静默） */
+.bs-mechtip {
+  margin-top: 4px;
+  max-width: min(560px, 92vw);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(10, 22, 34, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffe9a8;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.bs-mechtip.swift {
+  border-color: rgba(242, 200, 75, 0.55);
+  background: rgba(48, 38, 12, 0.86);
+  color: #ffe084;
+}
+
+.bs-mechtip.owl {
+  border-color: rgba(174, 140, 255, 0.5);
+  background: rgba(30, 24, 48, 0.86);
+  color: #d8c9ff;
+}
+
+.bs-mechtip.owl.ready {
+  border-color: rgba(78, 227, 124, 0.55);
+  background: rgba(12, 40, 26, 0.86);
+  color: #bdf7cf;
+}
+
+/* v4.2 修正：3 张鸟种卡稳定同排 + 移动端保留卡片描述 */
+.bs-birdshop-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.bs-birdshop-card {
+  width: 100%;
+}
+
+@media (orientation: landscape) and (max-height: 460px) {
+  .m-bird-card .m-shop-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 8.5px;
+    line-height: 1.3;
+    margin: 0;
+  }
+}
+
+/* v4.3：鸟种商店伤害标签（雨燕/短耳鸮/斑鸠伤害 2） */
+.bs-birdshop-tag {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fff3d6;
+  border: 1px solid #f0d18a;
+  color: #9a6a00;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}

@@ -2290,3 +2290,595 @@ body[data-m-mode="bird"] .m-slotbar {
     min-height: 40px;
   }
 }
+
+/* ============================================================
+ * v4.0：擦身而过飘字 / 震屏 / 成就面板（移动端）
+ * ============================================================ */
+.m-nearmiss-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.m-nearmiss {
+  position: absolute;
+  right: 14px;
+  bottom: calc(46% + var(--miss-offset, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  color: #ffe084;
+  text-align: right;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 0 16px rgba(255, 196, 40, 0.55);
+  animation: mNearMissFloat 1.15s cubic-bezier(0.22, 0.7, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.m-nearmiss b {
+  font-size: clamp(18px, 4.6vmin, 26px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #ffd75e;
+}
+
+.m-nearmiss-streak {
+  font-size: clamp(11px, 2.6vmin, 14px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffe9a8;
+}
+
+.m-nearmiss-redtag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(226, 59, 59, 0.2);
+  border: 1px solid rgba(226, 59, 59, 0.5);
+  color: #ffd0d0;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-shadow: none;
+}
+
+.m-nearmiss.red {
+  color: #ff6a6a;
+  text-shadow: 0 2px 0 rgba(80, 0, 0, 0.45), 0 0 18px rgba(255, 60, 60, 0.6);
+}
+
+.m-nearmiss.red b {
+  color: #ff5555;
+}
+
+.m-nearmiss.red .m-nearmiss-streak {
+  color: #ffb3b3;
+}
+
+@keyframes mNearMissFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-38px) scale(0.97);
+  }
+}
+
+@keyframes bsShake {
+  0% { transform: translate(0, 0); }
+  15% { transform: translate(-4px, 2px); }
+  30% { transform: translate(3px, -2px); }
+  45% { transform: translate(-3px, -1px); }
+  60% { transform: translate(2px, 2px); }
+  75% { transform: translate(-2px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+
+.bs-shake {
+  animation: bsShake 0.32s linear both;
+}
+
+/* 成就面板（移动端全屏面板，与商店/阵容一致） */
+.m-ach-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  align-content: start;
+}
+
+.m-ach-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.m-ach-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.m-ach-badge {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  background: rgba(242, 200, 75, 0.14);
+  border: 1px solid rgba(242, 200, 75, 0.35);
+}
+
+.m-ach-badge.coffee {
+  background: rgba(160, 110, 70, 0.22);
+  border-color: rgba(200, 150, 100, 0.4);
+}
+
+.m-ach-namebox {
+  flex: 1;
+  min-width: 0;
+}
+
+.m-ach-namebox h3 {
+  margin: 0 0 2px;
+  font-size: clamp(12px, 2.8vmin, 15px);
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}
+
+.m-ach-desc {
+  margin: 0;
+  font-size: clamp(9px, 2vmin, 11px);
+  line-height: 1.4;
+  color: var(--m-text-dim);
+}
+
+.m-ach-full {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(242, 200, 75, 0.16);
+  border: 1px solid rgba(242, 200, 75, 0.42);
+  color: #ffe9a8;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.m-ach-stars {
+  display: flex;
+  gap: 3px;
+  font-size: clamp(15px, 3.6vmin, 20px);
+  line-height: 1;
+}
+
+.m-ach-star {
+  color: rgba(255, 255, 255, 0.16);
+}
+
+.m-ach-star.lit {
+  color: var(--m-gold);
+  text-shadow: 0 0 8px rgba(242, 200, 75, 0.5);
+}
+
+.m-ach-bar-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: clamp(9px, 2vmin, 11px);
+  color: var(--m-text-dim);
+}
+
+.m-ach-count {
+  font-weight: 800;
+  color: rgba(244, 249, 252, 0.85);
+}
+
+.m-ach-bar {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.m-ach-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffe084, #e7b32e);
+}
+
+.m-ach-foot {
+  margin: 0;
+  font-size: clamp(8.5px, 1.9vmin, 10px);
+  line-height: 1.35;
+  color: rgba(244, 249, 252, 0.55);
+}
+
+/* 竖屏/矮屏压缩 */
+@media (orientation: landscape) and (max-height: 460px) {
+  .m-ach-cards {
+    gap: 7px;
+    margin-top: 5px;
+  }
+
+  .m-ach-card {
+    gap: 4px;
+    padding: 7px 9px;
+  }
+
+  .m-ach-badge {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  .m-ach-namebox h3 {
+    font-size: 12px;
+  }
+
+  .m-ach-desc {
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  .m-ach-stars {
+    font-size: 15px;
+  }
+
+  .m-ach-bar-row {
+    font-size: 9px;
+  }
+
+  .m-ach-bar {
+    height: 6px;
+  }
+
+  .m-ach-foot {
+    font-size: 8.5px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 380px) {
+  .m-ach-desc,
+  .m-ach-foot {
+    display: none;
+  }
+
+  .m-ach-stars {
+    font-size: 13px;
+  }
+}
+
+/* ============================================================
+ * v4.1：无尽模式入口 / HUD / 结算 / 4 成就卡（移动端）
+ * ============================================================ */
+.m-linkbtn-endless {
+  flex-direction: column;
+  gap: 0;
+  padding: 5px 9px;
+  min-height: 44px;
+  max-width: min(210px, 30vw);
+}
+
+.m-endless-name {
+  font-size: clamp(10.5px, 2.2vmin, 12px);
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  line-height: 1.15;
+}
+
+.m-endless-status {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(8.5px, 1.8vmin, 9.5px);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.m-linkbtn-endless.m-locked {
+  opacity: 0.62;
+}
+
+.m-endless-badge {
+  background: linear-gradient(180deg, #ffe084, #f0a02a);
+  color: #3a2c05;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+/* 无尽结算 */
+.m-result-endless {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0 4px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.m-result-endless-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: clamp(10.5px, 2.3vmin, 12px);
+}
+
+.m-result-endless-row span {
+  color: var(--m-text-dim);
+  font-weight: 700;
+}
+
+.m-result-endless-row b {
+  color: var(--m-gold);
+  font-size: clamp(12px, 2.9vmin, 15px);
+  font-weight: 900;
+}
+
+.m-endless-record {
+  display: inline-flex;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(78, 227, 124, 0.16);
+  border: 1px solid rgba(78, 227, 124, 0.45);
+  color: #bdf7cf;
+  font-size: 8.5px;
+  font-weight: 900;
+}
+
+.m-modal-result.m-endless .m-result-badge {
+  background: rgba(242, 200, 75, 0.18);
+  border-color: rgba(242, 200, 75, 0.5);
+  color: #ffe084;
+}
+
+/* 4 卡移动端适配 */
+.m-ach-card.m-ach-best .m-ach-count {
+  color: #cfe3ff;
+}
+
+@media (orientation: landscape) and (max-height: 460px) {
+  .m-ach-cards {
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .m-ach-card {
+    padding: 6px 8px;
+    gap: 3px;
+  }
+
+  .m-ach-desc {
+    display: none;
+  }
+
+  .m-ach-foot {
+    display: none;
+  }
+
+  .m-ach-badge {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+    border-radius: 7px;
+  }
+
+  .m-ach-namebox h3 {
+    font-size: 11.5px;
+  }
+
+  .m-ach-stars {
+    font-size: 13px;
+    gap: 2px;
+  }
+
+  .m-ach-bar {
+    height: 5px;
+  }
+
+  .m-ach-bar-row {
+    font-size: 8.5px;
+    gap: 4px;
+  }
+
+  .m-ach-next {
+    white-space: nowrap;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 380px) {
+  .m-ach-card {
+    padding: 5px 7px;
+  }
+
+  .m-ach-namebox h3 {
+    font-size: 11px;
+  }
+
+  .m-ach-stars {
+    font-size: 12px;
+  }
+}
+
+/* ============================================================
+ * v4.2：商店雨燕/短耳鸮、阵容、机制提示（移动端）
+ * ============================================================ */
+.m-birdshop-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.m-bird-card {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 6px 7px;
+  min-width: 0;
+}
+
+.m-bird-card .m-shop-info {
+  width: 100%;
+  min-width: 0;
+}
+
+.m-bird-card .m-shop-name-row {
+  flex-wrap: wrap;
+  gap: 3px 6px;
+}
+
+.m-bird-card .m-shop-desc {
+  -webkit-line-clamp: 2;
+  font-size: 9px;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.m-bird-card .m-buy {
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 6px;
+  font-size: 10px;
+}
+
+.m-bird-card .m-item-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+/* 机制提示 */
+.m-mechtip {
+  margin-top: 3px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(10, 22, 32, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffe9a8;
+  font-size: clamp(9px, 2.1vmin, 11px);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-mechtip.m-swift {
+  border-color: rgba(242, 200, 75, 0.55);
+  background: rgba(48, 38, 12, 0.86);
+  color: #ffe084;
+}
+
+.m-mechtip.m-owl {
+  border-color: rgba(174, 140, 255, 0.5);
+  background: rgba(30, 24, 48, 0.86);
+  color: #d8c9ff;
+}
+
+.m-mechtip.m-owl.m-ready {
+  border-color: rgba(78, 227, 124, 0.55);
+  background: rgba(12, 40, 26, 0.86);
+  color: #bdf7cf;
+}
+
+@media (orientation: landscape) and (max-height: 460px) {
+  .m-birdshop-cards {
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .m-bird-card {
+    padding: 4px 6px;
+  }
+
+  .m-bird-card .m-shop-desc {
+    display: none;
+  }
+
+  .m-bird-card .m-buy {
+    min-height: 24px;
+  }
+
+  .m-bird-card .m-item-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+
+  .m-birdopts {
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .m-birdopt {
+    min-height: 34px;
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+}
+
+/* v4.2 修正：移动端鸟种卡保留描述（矮屏可 2 行截断） */
+@media (orientation: landscape) and (max-height: 460px) {
+  .m-bird-card .m-shop-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 8.5px;
+    line-height: 1.3;
+    margin: 0;
+  }
+}
+
+/* v4.3：移动端鸟种卡伤害标签 */
+.m-birdshop-tag {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 1px 0 2px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(242, 200, 75, 0.16);
+  border: 1px solid rgba(242, 200, 75, 0.4);
+  color: #ffe084;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
